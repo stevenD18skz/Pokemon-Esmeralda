@@ -1,0 +1,7 @@
+# Sprites descargados con descargar_sprites.py.
+# Son propiedad de Nintendo / Game Freak / The Pokémon Company: se usan en local
+# pero NO se redistribuyen con el proyecto.
+
+
+__pycache__/
+*.pyc

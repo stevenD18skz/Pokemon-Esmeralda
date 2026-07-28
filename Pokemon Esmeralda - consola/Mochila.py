@@ -31,47 +31,65 @@ class Medicina:#✔✔✔
 
 
     def curarPsPokemon(self, pokeASanar):#✔✔✔
+        mensajes = []
         if pokeASanar.getPs() == pokeASanar.getMps():#si el pokemon tiene los ps al maximo
-            print("❌❌❌", self.nombre, "no tendra ningun efecto en", pokeASanar.getNombre(), "❌❌❌")
-            return False
+            mensajes.append(f"❌❌❌ {self.nombre} no tendra ningun efecto en {pokeASanar.getNombre()} ❌❌❌")
+            print(mensajes[-1])
+            return False, mensajes
 
         else:#para sanar al pokemon solo lo que cura la pocion
             vida_al_llegar = pokeASanar.getPs()
             pokeASanar.setPs(min(pokeASanar.getPs() + self.curar, pokeASanar.getMps()))
-            print(f"💊💊💊los ps de {pokeASanar.getNombre()} han sido restaurados {pokeASanar.getPs() - vida_al_llegar} puntos, su vida queda en {pokeASanar.getPs()}💊💊💊")
-            return True
+            mensajes.append(f"💊💊💊los ps de {pokeASanar.getNombre()} han sido restaurados {pokeASanar.getPs() - vida_al_llegar} puntos, su vida queda en {pokeASanar.getPs()}💊💊💊")
+            print(mensajes[-1])
+            return True, mensajes
 
 
 
 
     def curarEstados(self, pokeASanar):#✔✔✔
+        mensajes = []
         if pokeASanar.getEstado().getNombre() == self.purificar or self.purificar == "ALL":
-            print("\n\n🍞🍞🍞El estado de", pokeASanar.getNombre(), "ah sido purificado🍞🍞🍞")
+            mensajes.append(f"🍞🍞🍞El estado de {pokeASanar.getNombre()} ah sido purificado🍞🍞🍞")
+            print(mensajes[-1])
             consulta_estado = f"""
                SELECT * FROM estado WHERE id_estado = 1"""
             cursor.execute(consulta_estado)
             estado_consultado = cursor.fetchall()[0][1:]
             pokeASanar.setEstado(Estado(*estado_consultado))
-            return True
+            return True, mensajes
 
         else:
-            print("❌❌❌", self.nombre, "no tendra ningun efecto en", pokeASanar.getNombre(), "❌❌❌")
-            return False
+            mensajes.append(f"❌❌❌ {self.nombre} no tendra ningun efecto en {pokeASanar.getNombre()} ❌❌❌")
+            print(mensajes[-1])
+            return False, mensajes
 
 
 
 
     def aplicar_efecto_pokemon(self, pokeSanado):#✔✔✔
-        
-        message = []
-        
-        if self.tipo == "Pocion":
-            a1 = self.curarPsPokemon(pokeSanado)
+        """Aplica el objeto y devuelve (se_uso, mensajes).
 
-        if self.tipo == "Restaurador de estado":
-            a2 = self.curarEstados(pokeSanado) 
-        
-        return a1 or a2, txt
+        Ese es el contrato que ya espera Algoritmo_De_Batalla:
+            used, messages = pokemon_a_sanar.recibir_objeto(objeto_sacado)
+        """
+        message = []
+        aplicado = False
+
+        if "Pocion" in self.tipo:
+            curo, mensajes = self.curarPsPokemon(pokeSanado)
+            aplicado = aplicado or curo
+            message.extend(mensajes)
+
+        if "Restaurador de estado" in self.tipo:
+            purifico, mensajes = self.curarEstados(pokeSanado)
+            aplicado = aplicado or purifico
+            message.extend(mensajes)
+
+        if not message:
+            message.append(f"❌❌❌ {self.nombre} no tendra ningun efecto en {pokeSanado.getNombre()} ❌❌❌")
+
+        return aplicado, message
 
 
 

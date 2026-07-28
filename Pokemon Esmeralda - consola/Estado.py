@@ -98,7 +98,7 @@ class Estado:
 
 
 
-    def reset_estado(pokemon_afectado):#✔✔✔
+    def reset_estado(self, pokemon_afectado):#✔✔✔
         consulta_estado = """
         SELECT *
         FROM estado

@@ -299,7 +299,7 @@ class Pokemon:
 
     #RELACIONES CON DE MAS ENTIDADES
     def recibir_objeto(self, medicina):
-        medicina.aplicar_efecto_pokemon(self)
+        return medicina.aplicar_efecto_pokemon(self)
     
 
 
